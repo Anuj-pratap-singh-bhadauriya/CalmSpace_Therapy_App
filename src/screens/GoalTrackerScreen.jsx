@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import { collection, query, onSnapshot, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { FirebaseContext } from '../context/FirebaseContext';
 
 const styles = {
@@ -212,16 +212,16 @@ export default function GoalTrackerScreen() {
   const activeUserId = auth?.currentUser?.uid || user?.uid || 'guest-user';
 
   useEffect(() => {
-    if (!auth?.currentUser || !db) return;
+    if (!auth?.currentUser || !db || auth.currentUser.isAnonymous) return;
     try {
       const goalsRef = collection(db, `artifacts/default-calmspace-app/users/${auth.currentUser.uid}/goals`);
       const q = query(goalsRef);
       const unsub = onSnapshot(q, snap => {
-        if (!snap.empty) {
-          const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          setGoals(fetched);
+        const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setGoals(fetched);
+        try {
           localStorage.setItem('calmspace_goals', JSON.stringify(fetched));
-        }
+        } catch {}
       }, err => console.warn('Firestore goals listener warning:', err));
       return unsub;
     } catch (e) {
@@ -244,14 +244,28 @@ export default function GoalTrackerScreen() {
     if (!text) return;
     setLoading(true);
 
+    let goalId = 'goal-' + Date.now();
+    let goalDocRef = null;
+
+    // Pre-generate Firestore Doc ID so local state and Firestore have identical matching IDs immediately
+    if (auth?.currentUser && db && !auth.currentUser.isAnonymous) {
+      try {
+        const goalsRef = collection(db, `artifacts/default-calmspace-app/users/${auth.currentUser.uid}/goals`);
+        goalDocRef = doc(goalsRef);
+        goalId = goalDocRef.id;
+      } catch (err) {
+        console.warn('Firestore ID generation warning:', err);
+      }
+    }
+
     const goalItem = {
-      id: 'goal-' + Date.now(),
+      id: goalId,
       text,
       completed: false,
       createdAt: new Date().toISOString()
     };
 
-    // Instant local save for presentation safety
+    // Instant local save
     setGoals(prev => {
       const updated = [goalItem, ...prev];
       try {
@@ -264,10 +278,9 @@ export default function GoalTrackerScreen() {
     setNewGoal('');
 
     // Background Firebase sync
-    if (auth?.currentUser && db) {
+    if (goalDocRef) {
       try {
-        const goalsRef = collection(db, `artifacts/default-calmspace-app/users/${auth.currentUser.uid}/goals`);
-        await addDoc(goalsRef, { text, completed: false, createdAt: new Date() });
+        await setDoc(goalDocRef, { text, completed: false, createdAt: new Date() });
       } catch (e) {
         console.warn('Firebase goal add error:', e);
       }
@@ -276,8 +289,9 @@ export default function GoalTrackerScreen() {
   };
 
   const toggleGoal = async goal => {
+    const nextCompleted = !goal.completed;
     setGoals(prev => {
-      const updated = prev.map(g => g.id === goal.id ? { ...g, completed: !g.completed } : g);
+      const updated = prev.map(g => g.id === goal.id ? { ...g, completed: nextCompleted } : g);
       try {
         localStorage.setItem('calmspace_goals', JSON.stringify(updated));
       } catch (e) {
@@ -286,10 +300,10 @@ export default function GoalTrackerScreen() {
       return updated;
     });
 
-    if (auth?.currentUser && db && !goal.id.startsWith('goal-')) {
+    if (auth?.currentUser && db && !auth.currentUser.isAnonymous && !goal.id.startsWith('goal-')) {
       try {
         const goalRef = doc(db, `artifacts/default-calmspace-app/users/${auth.currentUser.uid}/goals`, goal.id);
-        await updateDoc(goalRef, { completed: !goal.completed });
+        await updateDoc(goalRef, { completed: nextCompleted });
       } catch (e) {
         console.warn('Firebase toggle error', e);
       }
@@ -307,7 +321,7 @@ export default function GoalTrackerScreen() {
       return updated;
     });
 
-    if (auth?.currentUser && db && !id.startsWith('goal-')) {
+    if (auth?.currentUser && db && !auth.currentUser.isAnonymous && !id.startsWith('goal-')) {
       try {
         const goalRef = doc(db, `artifacts/default-calmspace-app/users/${auth.currentUser.uid}/goals`, id);
         await deleteDoc(goalRef);
@@ -318,9 +332,9 @@ export default function GoalTrackerScreen() {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="responsive-page">
       <div style={styles.content}>
-        <section style={styles.hero}>
+        <section style={styles.hero} className="responsive-hero">
           <div style={styles.heroText}>
             <h1 style={styles.heroTitle}>Goal & Habit Compass</h1>
             <p style={styles.heroSubtitle}>
@@ -352,8 +366,8 @@ export default function GoalTrackerScreen() {
           </div>
         </section>
 
-        <section style={styles.layout}>
-          <div style={styles.card}>
+        <section style={styles.layout} className="responsive-grid-two">
+          <div style={styles.card} className="responsive-card">
             <div>
               <h2 style={styles.sectionTitle}>Set a new focus</h2>
               <p style={styles.sectionSubtitle}>
@@ -380,7 +394,7 @@ export default function GoalTrackerScreen() {
             </div>
           </div>
 
-          <div style={styles.card}>
+          <div style={styles.card} className="responsive-card">
             <div>
               <h2 style={styles.sectionTitle}>Your focus list</h2>
               <p style={styles.sectionSubtitle}>
