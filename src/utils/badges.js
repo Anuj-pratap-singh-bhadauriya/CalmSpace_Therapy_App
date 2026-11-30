@@ -3,6 +3,8 @@
  * CalmSpace Therapy App
  */
 
+import { PAGES } from './constants';
+
 export const BADGE_TIERS = {
   BRONZE: { label: 'Bronze', color: '#b45309', border: '#f59e0b', bg: '#fef3c7' },
   SILVER: { label: 'Silver', color: '#475569', border: '#94a3b8', bg: '#f1f5f9' },
@@ -11,26 +13,27 @@ export const BADGE_TIERS = {
 };
 
 export const LEVELS = [
-  { level: 1, title: 'Mindful Novice', minXp: 0, maxXp: 200, emoji: '🌱' },
-  { level: 2, title: 'Serene Seeker', minXp: 200, maxXp: 500, emoji: '🌿' },
-  { level: 3, title: 'Zen Practitioner', minXp: 500, maxXp: 1000, emoji: '🧘' },
-  { level: 4, title: 'Inner Peace Guide', minXp: 1000, maxXp: 1800, emoji: '✨' },
-  { level: 5, title: 'Mindfulness Master', minXp: 1800, maxXp: 3000, emoji: '👑' },
+  { level: 1, title: 'Mindful Novice', minXp: 0, maxXp: 200, emoji: '🌱', description: 'Taking the very first steps into conscious self-care.' },
+  { level: 2, title: 'Serene Seeker', minXp: 200, maxXp: 500, emoji: '🌿', description: 'Cultivating daily routines of reflection and calm.' },
+  { level: 3, title: 'Zen Practitioner', minXp: 500, maxXp: 1000, emoji: '🧘', description: 'Deepening emotional stability and mindful resilience.' },
+  { level: 4, title: 'Inner Peace Guide', minXp: 1000, maxXp: 1800, emoji: '✨', description: 'Harmonious inner tranquility and emotional clarity.' },
+  { level: 5, title: 'Mindfulness Master', minXp: 1800, maxXp: 3000, emoji: '👑', description: 'Inspiring mastery of thoughts, breath, and peace.' },
 ];
 
 export function getLevelForXp(xp = 0) {
+  const safeXp = Math.max(0, xp);
   for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (xp >= LEVELS[i].minXp) {
+    if (safeXp >= LEVELS[i].minXp) {
       const cur = LEVELS[i];
       const next = LEVELS[i + 1] || null;
       const progressPercent = next
-        ? Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100))
+        ? Math.min(100, Math.round(((safeXp - cur.minXp) / (next.minXp - cur.minXp)) * 100))
         : 100;
       return {
         ...cur,
         progressPercent,
         nextLevel: next,
-        xpToNext: next ? next.minXp - xp : 0,
+        xpToNext: next ? Math.max(0, next.minXp - safeXp) : 0,
       };
     }
   }
@@ -45,6 +48,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'BRONZE',
     description: 'Complete your first mindful breathing exercise session.',
+    clinicalBenefit: 'Diaphragmatic breathing activates the parasympathetic nervous system, lowering cortisol within 90 seconds.',
+    actionLabel: 'Take a Breathwork Session',
+    targetPage: PAGES.BREATHE,
     xp: 100,
     check: (stats) => (stats.breathingCount || 0) >= 1,
     progress: (stats) => ({ current: Math.min(stats.breathingCount || 0, 1), max: 1 }),
@@ -56,6 +62,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'BRONZE',
     description: 'Write your first therapeutic journal reflection.',
+    clinicalBenefit: 'Expressive journaling externalizes intrusive thoughts, strengthening emotional clarity and sleep quality.',
+    actionLabel: 'Write a Journal Reflection',
+    targetPage: PAGES.JOURNAL,
     xp: 100,
     check: (stats) => (stats.journalCount || 0) >= 1,
     progress: (stats) => ({ current: Math.min(stats.journalCount || 0, 1), max: 1 }),
@@ -67,6 +76,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'BRONZE',
     description: 'Log your emotional state on the Mood Tracker.',
+    clinicalBenefit: 'Naming emotions ("affect labeling") reduces amygdala reactivity and accelerates emotional processing.',
+    actionLabel: 'Check in on Mood Tracker',
+    targetPage: PAGES.MOOD,
     xp: 75,
     check: (stats) => (stats.moodCount || 0) >= 1,
     progress: (stats) => ({ current: Math.min(stats.moodCount || 0, 1), max: 1 }),
@@ -78,6 +90,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'BRONZE',
     description: 'Share your thoughts with CalmBot therapeutic companion.',
+    clinicalBenefit: 'Conversational cognitive reframing helps dismantle catastrophic thinking and black-and-white cognitive distortions.',
+    actionLabel: 'Talk with CalmBot',
+    targetPage: PAGES.CHAT,
     xp: 50,
     check: (stats) => (stats.chatCount || 0) >= 1,
     progress: (stats) => ({ current: Math.min(stats.chatCount || 0, 1), max: 1 }),
@@ -89,6 +104,9 @@ export const BADGES = [
     category: 'Exploration',
     tier: 'BRONZE',
     description: 'Play ambient nature soundscapes to relax your senses.',
+    clinicalBenefit: 'Pink & brown noise masking buffers sudden acoustic triggers, stabilizing focus and promoting alpha brainwaves.',
+    actionLabel: 'Listen to Relaxing Sounds',
+    targetPage: PAGES.HOME,
     xp: 50,
     check: (stats) => (stats.soundsPlayedCount || 0) >= 1,
     progress: (stats) => ({ current: Math.min(stats.soundsPlayedCount || 0, 1), max: 1 }),
@@ -100,6 +118,9 @@ export const BADGES = [
     category: 'Streaks',
     tier: 'SILVER',
     description: 'Maintain a 3-day continuous mindful habit streak.',
+    clinicalBenefit: 'Neuroplasticity research shows 3 consecutive days of mindfulness initiates structural prefrontal cortex reinforcement.',
+    actionLabel: 'Continue Streak on Mood Calendar',
+    targetPage: PAGES.MOOD,
     xp: 250,
     check: (stats) => (stats.streak || 0) >= 3,
     progress: (stats) => ({ current: Math.min(stats.streak || 0, 3), max: 3 }),
@@ -111,6 +132,9 @@ export const BADGES = [
     category: 'Exploration',
     tier: 'SILVER',
     description: 'Try all 4 breathing techniques (Box, 4-7-8, Deep Calm, Resonance).',
+    clinicalBenefit: 'Mastering varied breath cadences gives you tailored physiological switches for acute panic, insomnia, and hyper-focus.',
+    actionLabel: 'Try Different Breath Patterns',
+    targetPage: PAGES.BREATHE,
     xp: 200,
     check: (stats) => (stats.breathPatternsTried?.length || 0) >= 4,
     progress: (stats) => ({ current: Math.min(stats.breathPatternsTried?.length || 0, 4), max: 4 }),
@@ -122,6 +146,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'SILVER',
     description: 'Write 5 therapeutic journal reflections.',
+    clinicalBenefit: 'Regular reflective writing builds meta-cognition, allowing you to observe emotions without becoming overwhelmed by them.',
+    actionLabel: 'Write Today\'s Reflection',
+    targetPage: PAGES.JOURNAL,
     xp: 250,
     check: (stats) => (stats.journalCount || 0) >= 5,
     progress: (stats) => ({ current: Math.min(stats.journalCount || 0, 5), max: 5 }),
@@ -133,6 +160,9 @@ export const BADGES = [
     category: 'Practices',
     tier: 'SILVER',
     description: 'Record 5 mood check-ins across your mindfulness journey.',
+    clinicalBenefit: 'Longitudinal mood logging reveals hidden environmental and interpersonal triggers that shape your mental wellbeing.',
+    actionLabel: 'Log Your Mood',
+    targetPage: PAGES.MOOD,
     xp: 200,
     check: (stats) => (stats.moodCount || 0) >= 5,
     progress: (stats) => ({ current: Math.min(stats.moodCount || 0, 5), max: 5 }),
@@ -144,6 +174,9 @@ export const BADGES = [
     category: 'Streaks',
     tier: 'GOLD',
     description: 'Complete a full 7-day mindful check-in streak.',
+    clinicalBenefit: 'One unbroken week of self-care transitions mindfulness from a deliberate chore into an automatic, calming lifestyle habit.',
+    actionLabel: 'Maintain 7-Day Habit',
+    targetPage: PAGES.MOOD,
     xp: 500,
     check: (stats) => (stats.streak || 0) >= 7,
     progress: (stats) => ({ current: Math.min(stats.streak || 0, 7), max: 7 }),
@@ -155,6 +188,9 @@ export const BADGES = [
     category: 'Exploration',
     tier: 'GOLD',
     description: 'Experience at least 5 different ambient soundscapes.',
+    clinicalBenefit: 'Diverse psychoacoustic environments (Tibetan bowls, rain, streams) prevent acoustic fatigue and induce rapid state shifts.',
+    actionLabel: 'Explore Soundscapes',
+    targetPage: PAGES.HOME,
     xp: 250,
     check: (stats) => (stats.uniqueSoundsList?.length || 0) >= 5,
     progress: (stats) => ({ current: Math.min(stats.uniqueSoundsList?.length || 0, 5), max: 5 }),
@@ -166,6 +202,9 @@ export const BADGES = [
     category: 'Special',
     tier: 'GOLD',
     description: 'Complete a mindful session after 9:00 PM for restful sleep.',
+    clinicalBenefit: 'Evening mental wind-downs prevent nighttime rumination, boosting deep delta-wave sleep cycles and restorative recovery.',
+    actionLabel: 'Start Evening Wind-down',
+    targetPage: PAGES.BREATHE,
     xp: 150,
     check: (stats) => Boolean(stats.nightSessionCompleted),
     progress: (stats) => ({ current: stats.nightSessionCompleted ? 1 : 0, max: 1 }),
@@ -177,6 +216,9 @@ export const BADGES = [
     category: 'Special',
     tier: 'PLATINUM',
     description: 'Reach Level 4 or unlock at least 7 achievement badges.',
+    clinicalBenefit: 'You have constructed a resilient, sustainable inner fortress of calm, mindfulness, and emotional mastery.',
+    actionLabel: 'Explore Your Milestones',
+    targetPage: PAGES.ACHIEVEMENTS,
     xp: 750,
     check: (stats, unlockedCount = 0, level = 1) => level >= 4 || unlockedCount >= 7,
     progress: (stats, unlockedCount = 0) => ({ current: Math.min(unlockedCount, 7), max: 7 }),
