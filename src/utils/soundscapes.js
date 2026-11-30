@@ -1,6 +1,6 @@
 /**
  * Web Audio API Real-time Ambient Soundscapes Synthesizer
- * High-performance, zero-bandwidth, offline-capable procedural sound generator.
+ * 16 Procedural, Zero-Bandwidth, Offline-Capable Soundscapes
  */
 
 let audioCtx = null;
@@ -8,6 +8,7 @@ let currentSourceNodes = [];
 let masterGainNode = null;
 let currentSoundId = null;
 let isPlaying = false;
+let activeIntervals = [];
 
 function getAudioContext() {
   if (!audioCtx) {
@@ -18,6 +19,11 @@ function getAudioContext() {
     audioCtx.resume();
   }
   return audioCtx;
+}
+
+function clearActiveIntervals() {
+  activeIntervals.forEach(id => clearInterval(id));
+  activeIntervals = [];
 }
 
 function createNoiseBuffer(ctx, type = 'pink') {
@@ -48,7 +54,7 @@ function createNoiseBuffer(ctx, type = 'pink') {
       const white = Math.random() * 2 - 1;
       data[i] = (lastOut + (0.02 * white)) / 1.02;
       lastOut = data[i];
-      data[i] *= 3.5; // Gain compensation
+      data[i] *= 3.5;
     }
   }
 
@@ -56,32 +62,42 @@ function createNoiseBuffer(ctx, type = 'pink') {
 }
 
 export const SOUND_TRACKS = [
+  // ── Water Sounds ──
   {
     id: 'rain',
     name: 'Gentle Rainfall',
     emoji: '🌧️',
-    description: 'Soothing rain droplets to calm racing thoughts and relax.',
+    description: 'Soft pink-noise rain droplets to calm racing thoughts.',
     category: 'Water'
   },
   {
     id: 'ocean',
     name: 'Ocean Waves',
     emoji: '🌊',
-    description: 'Rhythmic rolling ocean swells matching your breathing cycle.',
+    description: 'Rhythmic 8-second rolling ocean swells matching deep breathwork.',
     category: 'Water'
   },
   {
-    id: 'singing_bowl',
-    name: '432Hz Tibetan Bowl',
-    emoji: '🧘',
-    description: 'Deep resonant harmonic chime promoting inner stillness and clarity.',
-    category: 'Meditation'
+    id: 'stream',
+    name: 'Mountain Brook',
+    emoji: '🏞️',
+    description: 'Clear bubbling stream flowing over smooth river stones.',
+    category: 'Water'
   },
+  {
+    id: 'thunderstorm',
+    name: 'Distant Thunder',
+    emoji: '⛈️',
+    description: 'Heavy rainfall with soft, deep rolling thunder claps.',
+    category: 'Water'
+  },
+
+  // ── Nature Sounds ──
   {
     id: 'campfire',
     name: 'Cozy Campfire',
     emoji: '🔥',
-    description: 'Gentle hearth fire crackle offering grounding warmth.',
+    description: 'Warm hearth fire with gentle crackles and soothing warmth.',
     category: 'Nature'
   },
   {
@@ -92,11 +108,78 @@ export const SOUND_TRACKS = [
     category: 'Nature'
   },
   {
+    id: 'night_crickets',
+    name: 'Summer Night Crickets',
+    emoji: '🦗',
+    description: 'Gentle rhythmic meadow crickets under a quiet starry sky.',
+    category: 'Nature'
+  },
+
+  // ── Meditation & Chimes ──
+  {
+    id: 'singing_bowl',
+    name: '432Hz Tibetan Bowl',
+    emoji: '🧘',
+    description: 'Deep resonant harmonic chime promoting stillness and mental clarity.',
+    category: 'Meditation'
+  },
+  {
+    id: 'wind_chimes',
+    name: 'Pentatonic Wind Chimes',
+    emoji: '🎐',
+    description: 'Light crystalline glass chimes floating in a gentle breeze.',
+    category: 'Meditation'
+  },
+  {
+    id: 'zen_garden',
+    name: 'Zen Bamboo Drops',
+    emoji: '🎍',
+    description: 'Peaceful water drops echoing inside a serene Japanese garden.',
+    category: 'Meditation'
+  },
+  {
+    id: 'cosmic_space',
+    name: '528Hz Cosmic Solfeggio',
+    emoji: '🌌',
+    description: 'The miracle frequency known for emotional healing and positive aura.',
+    category: 'Meditation'
+  },
+
+  // ── Deep Sleep & Focus ──
+  {
+    id: 'brown_noise',
+    name: 'Deep Brown Noise',
+    emoji: '🤎',
+    description: 'Low-pitch deep waterfall rumble; the #1 sound for ADHD & deep focus.',
+    category: 'Sleep & Focus'
+  },
+  {
+    id: 'white_noise',
+    name: 'Pure White Noise',
+    emoji: '🤍',
+    description: 'Even acoustic frequency blanket that blocks outside distractions.',
+    category: 'Sleep & Focus'
+  },
+  {
     id: 'theta_binaural',
-    name: 'Theta Binaural Waves',
+    name: 'Theta Waves (6Hz)',
     emoji: '🎧',
-    description: '6Hz brainwave frequency for anxiety release and deep mindfulness.',
-    category: 'Binaural'
+    description: 'Theta brainwave frequency for releasing stress and subconscious calm.',
+    category: 'Sleep & Focus'
+  },
+  {
+    id: 'delta_sleep',
+    name: 'Delta Sleep Waves (2Hz)',
+    emoji: '🌙',
+    description: 'Deep restorative 2Hz frequency that guides the brain into deep sleep.',
+    category: 'Sleep & Focus'
+  },
+  {
+    id: 'heartbeat',
+    name: 'Calming Heartbeat',
+    emoji: '💓',
+    description: 'Gentle 60 BPM resting heartbeat to ground panic and racing anxiety.',
+    category: 'Sleep & Focus'
   }
 ];
 
@@ -113,62 +196,221 @@ export function playSoundscape(soundId, volume = 0.5) {
   currentSourceNodes = [];
 
   switch (soundId) {
+    // 1. Rain
     case 'rain': {
-      // 1. Continuous pink noise base (distant rain)
       const buffer = createNoiseBuffer(ctx, 'pink');
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = buffer;
-      noiseSource.loop = true;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
 
       const lowpass = ctx.createBiquadFilter();
       lowpass.type = 'lowpass';
       lowpass.frequency.setValueAtTime(1400, ctx.currentTime);
 
-      noiseSource.connect(lowpass);
+      noise.connect(lowpass);
       lowpass.connect(masterGainNode);
-      noiseSource.start();
-      currentSourceNodes.push(noiseSource);
+      noise.start();
+      currentSourceNodes.push(noise);
       break;
     }
 
+    // 2. Ocean
     case 'ocean': {
-      // Brown noise modulated with rhythmic LFO
       const buffer = createNoiseBuffer(ctx, 'brown');
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = buffer;
-      noiseSource.loop = true;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(450, ctx.currentTime);
 
-      // Wave swell gain modulation
       const waveGain = ctx.createGain();
       waveGain.gain.setValueAtTime(0.2, ctx.currentTime);
 
-      // LFO for wave periodicity (~8 second swell cycles)
       const lfo = ctx.createOscillator();
-      lfo.frequency.setValueAtTime(0.125, ctx.currentTime); // 8-second cycle
+      lfo.frequency.setValueAtTime(0.125, ctx.currentTime);
       const lfoGain = ctx.createGain();
       lfoGain.gain.setValueAtTime(0.6, ctx.currentTime);
 
       lfo.connect(lfoGain);
       lfoGain.connect(waveGain.gain);
 
-      noiseSource.connect(filter);
+      noise.connect(filter);
       filter.connect(waveGain);
       waveGain.connect(masterGainNode);
 
-      noiseSource.start();
+      noise.start();
       lfo.start();
-      currentSourceNodes.push(noiseSource, lfo);
+      currentSourceNodes.push(noise, lfo);
       break;
     }
 
+    // 3. Mountain Brook / Stream
+    case 'stream': {
+      const buffer = createNoiseBuffer(ctx, 'pink');
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filter1 = ctx.createBiquadFilter();
+      filter1.type = 'bandpass';
+      filter1.frequency.setValueAtTime(900, ctx.currentTime);
+      filter1.Q.setValueAtTime(2.0, ctx.currentTime);
+
+      const filter2 = ctx.createBiquadFilter();
+      filter2.type = 'bandpass';
+      filter2.frequency.setValueAtTime(2400, ctx.currentTime);
+      filter2.Q.setValueAtTime(3.5, ctx.currentTime);
+
+      const streamGain = ctx.createGain();
+      streamGain.gain.setValueAtTime(0.8, ctx.currentTime);
+
+      noise.connect(filter1);
+      noise.connect(filter2);
+      filter1.connect(streamGain);
+      filter2.connect(streamGain);
+      streamGain.connect(masterGainNode);
+
+      noise.start();
+      currentSourceNodes.push(noise);
+      break;
+    }
+
+    // 4. Distant Thunderstorm
+    case 'thunderstorm': {
+      // Base heavy rain
+      const buffer = createNoiseBuffer(ctx, 'pink');
+      const rain = ctx.createBufferSource();
+      rain.buffer = buffer;
+      rain.loop = true;
+
+      const rainFilter = ctx.createBiquadFilter();
+      rainFilter.type = 'lowpass';
+      rainFilter.frequency.setValueAtTime(1800, ctx.currentTime);
+      rain.connect(rainFilter);
+      rainFilter.connect(masterGainNode);
+      rain.start();
+      currentSourceNodes.push(rain);
+
+      // Procedural distant thunder rolls every 12 seconds
+      const triggerThunder = () => {
+        if (!isPlaying || currentSoundId !== 'thunderstorm') return;
+        try {
+          const thunderBuffer = createNoiseBuffer(ctx, 'brown');
+          const thunderSource = ctx.createBufferSource();
+          thunderSource.buffer = thunderBuffer;
+
+          const thunderFilter = ctx.createBiquadFilter();
+          thunderFilter.type = 'lowpass';
+          thunderFilter.frequency.setValueAtTime(90, ctx.currentTime);
+
+          const thunderGain = ctx.createGain();
+          const now = ctx.currentTime;
+          thunderGain.gain.setValueAtTime(0.01, now);
+          thunderGain.gain.linearRampToValueAtTime(1.2, now + 1.2);
+          thunderGain.gain.exponentialRampToValueAtTime(0.001, now + 5.0);
+
+          thunderSource.connect(thunderFilter);
+          thunderFilter.connect(thunderGain);
+          thunderGain.connect(masterGainNode);
+
+          thunderSource.start();
+          thunderSource.stop(now + 5.2);
+        } catch {}
+      };
+
+      triggerThunder();
+      const interval = setInterval(triggerThunder, 13000);
+      activeIntervals.push(interval);
+      break;
+    }
+
+    // 5. Cozy Campfire
+    case 'campfire': {
+      const buffer = createNoiseBuffer(ctx, 'brown');
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(320, ctx.currentTime);
+
+      noise.connect(filter);
+      filter.connect(masterGainNode);
+      noise.start();
+      currentSourceNodes.push(noise);
+      break;
+    }
+
+    // 6. Forest Wind
+    case 'forest_wind': {
+      const buffer = createNoiseBuffer(ctx, 'pink');
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(450, ctx.currentTime);
+      bandpass.Q.setValueAtTime(2.5, ctx.currentTime);
+
+      const lfo = ctx.createOscillator();
+      lfo.frequency.setValueAtTime(0.1, ctx.currentTime);
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.setValueAtTime(220, ctx.currentTime);
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(bandpass.frequency);
+
+      noise.connect(bandpass);
+      bandpass.connect(masterGainNode);
+
+      noise.start();
+      lfo.start();
+      currentSourceNodes.push(noise, lfo);
+      break;
+    }
+
+    // 7. Night Crickets
+    case 'night_crickets': {
+      const buffer = createNoiseBuffer(ctx, 'white');
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(4800, ctx.currentTime);
+      bandpass.Q.setValueAtTime(6.0, ctx.currentTime);
+
+      // Modulator for rhythmic chirping
+      const chirpMod = ctx.createOscillator();
+      chirpMod.frequency.setValueAtTime(14, ctx.currentTime); // 14Hz chirp rate
+      const chirpGain = ctx.createGain();
+      chirpGain.gain.setValueAtTime(0.7, ctx.currentTime);
+
+      const pulseGain = ctx.createGain();
+      pulseGain.gain.setValueAtTime(0.4, ctx.currentTime);
+
+      chirpMod.connect(chirpGain);
+      chirpGain.connect(pulseGain.gain);
+
+      noise.connect(bandpass);
+      bandpass.connect(pulseGain);
+      pulseGain.connect(masterGainNode);
+
+      noise.start();
+      chirpMod.start();
+      currentSourceNodes.push(noise, chirpMod);
+      break;
+    }
+
+    // 8. 432Hz Tibetan Singing Bowl
     case 'singing_bowl': {
-      // Harmonic 432 Hz sine tone with overtones and shimmer
       const frequencies = [432, 864, 1296];
-      const gains = [0.6, 0.25, 0.1];
+      const gains = [0.65, 0.25, 0.1];
 
       frequencies.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -178,9 +420,8 @@ export function playSoundscape(soundId, volume = 0.5) {
         const oscGain = ctx.createGain();
         oscGain.gain.setValueAtTime(gains[idx], ctx.currentTime);
 
-        // Gentle tremolo shimmer
         const tremolo = ctx.createOscillator();
-        tremolo.frequency.setValueAtTime(0.2 + idx * 0.05, ctx.currentTime);
+        tremolo.frequency.setValueAtTime(0.25 + idx * 0.05, ctx.currentTime);
         const tremGain = ctx.createGain();
         tremGain.gain.setValueAtTime(0.08, ctx.currentTime);
         tremolo.connect(tremGain);
@@ -196,56 +437,150 @@ export function playSoundscape(soundId, volume = 0.5) {
       break;
     }
 
-    case 'campfire': {
-      // Warm low frequency rumble + filtered crackle
+    // 9. Pentatonic Wind Chimes
+    case 'wind_chimes': {
+      const chimeScale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C Pentatonic
+
+      const triggerChime = () => {
+        if (!isPlaying || currentSoundId !== 'wind_chimes') return;
+        try {
+          const freq = chimeScale[Math.floor(Math.random() * chimeScale.length)];
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+          const gain = ctx.createGain();
+          const now = ctx.currentTime;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.4, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+          osc.connect(gain);
+          gain.connect(masterGainNode);
+
+          osc.start();
+          osc.stop(now + 3.0);
+        } catch {}
+      };
+
+      triggerChime();
+      const interval = setInterval(() => {
+        triggerChime();
+        if (Math.random() > 0.5) setTimeout(triggerChime, 300);
+      }, 2200);
+      activeIntervals.push(interval);
+      break;
+    }
+
+    // 10. Zen Bamboo Water Drops
+    case 'zen_garden': {
+      const dropFreqs = [1200, 1500, 1850, 2200];
+
+      const triggerDrop = () => {
+        if (!isPlaying || currentSoundId !== 'zen_garden') return;
+        try {
+          const freq = dropFreqs[Math.floor(Math.random() * dropFreqs.length)];
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          const now = ctx.currentTime;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + 0.18);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.5, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+          osc.connect(gain);
+          gain.connect(masterGainNode);
+
+          osc.start();
+          osc.stop(now + 0.55);
+        } catch {}
+      };
+
+      triggerDrop();
+      const interval = setInterval(triggerDrop, 2500);
+      activeIntervals.push(interval);
+      break;
+    }
+
+    // 11. 528Hz Cosmic Solfeggio Pad
+    case 'cosmic_space': {
+      // 528Hz + 264Hz Sub-harmonic + gentle phase sweep
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(528, ctx.currentTime);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(264, ctx.currentTime);
+
+      const g1 = ctx.createGain();
+      g1.gain.setValueAtTime(0.5, ctx.currentTime);
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.2, ctx.currentTime);
+
+      // Slow resonant filter
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+
+      osc1.connect(g1);
+      osc2.connect(g2);
+      g1.connect(filter);
+      g2.connect(filter);
+      filter.connect(masterGainNode);
+
+      osc1.start();
+      osc2.start();
+      currentSourceNodes.push(osc1, osc2);
+      break;
+    }
+
+    // 12. Deep Brown Noise (ADHD & Deep Focus)
+    case 'brown_noise': {
       const buffer = createNoiseBuffer(ctx, 'brown');
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = buffer;
-      noiseSource.loop = true;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(250, ctx.currentTime);
+      filter.frequency.setValueAtTime(500, ctx.currentTime);
 
-      noiseSource.connect(filter);
+      noise.connect(filter);
       filter.connect(masterGainNode);
-      noiseSource.start();
-      currentSourceNodes.push(noiseSource);
+      noise.start();
+      currentSourceNodes.push(noise);
       break;
     }
 
-    case 'forest_wind': {
-      // Wind through trees: Bandpass filter swept across pink noise
-      const buffer = createNoiseBuffer(ctx, 'pink');
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = buffer;
-      noiseSource.loop = true;
+    // 13. Pure White Noise (Distraction Blocker)
+    case 'white_noise': {
+      const buffer = createNoiseBuffer(ctx, 'white');
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
 
-      const bandpass = ctx.createBiquadFilter();
-      bandpass.type = 'bandpass';
-      bandpass.frequency.setValueAtTime(450, ctx.currentTime);
-      bandpass.Q.setValueAtTime(3.0, ctx.currentTime);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(6500, ctx.currentTime);
 
-      // LFO for gentle wind gusts
-      const lfo = ctx.createOscillator();
-      lfo.frequency.setValueAtTime(0.1, ctx.currentTime); // 10s gust cycle
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.setValueAtTime(200, ctx.currentTime);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
 
-      lfo.connect(lfoGain);
-      lfoGain.connect(bandpass.frequency);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGainNode);
 
-      noiseSource.connect(bandpass);
-      bandpass.connect(masterGainNode);
-
-      noiseSource.start();
-      lfo.start();
-      currentSourceNodes.push(noiseSource, lfo);
+      noise.start();
+      currentSourceNodes.push(noise);
       break;
     }
 
+    // 14. Theta Binaural Waves (6Hz)
     case 'theta_binaural': {
-      // Left 216Hz, Right 222Hz (6Hz difference creates Theta binaural beat)
       const merger = ctx.createChannelMerger(2);
 
       const oscLeft = ctx.createOscillator();
@@ -266,6 +601,75 @@ export function playSoundscape(soundId, volume = 0.5) {
       break;
     }
 
+    // 15. Delta Sleep Waves (2Hz)
+    case 'delta_sleep': {
+      const merger = ctx.createChannelMerger(2);
+
+      const oscLeft = ctx.createOscillator();
+      oscLeft.type = 'sine';
+      oscLeft.frequency.setValueAtTime(108, ctx.currentTime);
+      oscLeft.connect(merger, 0, 0);
+
+      const oscRight = ctx.createOscillator();
+      oscRight.type = 'sine';
+      oscRight.frequency.setValueAtTime(110, ctx.currentTime);
+      oscRight.connect(merger, 0, 1);
+
+      merger.connect(masterGainNode);
+
+      oscLeft.start();
+      oscRight.start();
+      currentSourceNodes.push(oscLeft, oscRight);
+      break;
+    }
+
+    // 16. Calming Heartbeat (60 BPM)
+    case 'heartbeat': {
+      const triggerPulse = () => {
+        if (!isPlaying || currentSoundId !== 'heartbeat') return;
+        try {
+          const now = ctx.currentTime;
+
+          // Lub (first thump)
+          const osc1 = ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(62, now);
+          osc1.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+
+          const gain1 = ctx.createGain();
+          gain1.gain.setValueAtTime(0.01, now);
+          gain1.gain.linearRampToValueAtTime(0.8, now + 0.03);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc1.connect(gain1);
+          gain1.connect(masterGainNode);
+          osc1.start(now);
+          osc1.stop(now + 0.18);
+
+          // Dub (second thump 250ms later)
+          const osc2 = ctx.createOscillator();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(54, now + 0.25);
+          osc2.frequency.exponentialRampToValueAtTime(38, now + 0.37);
+
+          const gain2 = ctx.createGain();
+          gain2.gain.setValueAtTime(0.01, now + 0.25);
+          gain2.gain.linearRampToValueAtTime(0.5, now + 0.28);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.41);
+
+          osc2.connect(gain2);
+          gain2.connect(masterGainNode);
+          osc2.start(now + 0.25);
+          osc2.stop(now + 0.43);
+        } catch {}
+      };
+
+      triggerPulse();
+      const interval = setInterval(triggerPulse, 1000); // 60 BPM = 1 beat per second
+      activeIntervals.push(interval);
+      break;
+    }
+
     default:
       break;
   }
@@ -274,14 +678,14 @@ export function playSoundscape(soundId, volume = 0.5) {
 }
 
 export function stopSoundscape() {
+  clearActiveIntervals();
+
   if (currentSourceNodes.length) {
     currentSourceNodes.forEach(node => {
       try {
         if (node.stop) node.stop();
         if (node.disconnect) node.disconnect();
-      } catch {
-        // Node already stopped
-      }
+      } catch {}
     });
     currentSourceNodes = [];
   }
@@ -289,9 +693,7 @@ export function stopSoundscape() {
   if (masterGainNode) {
     try {
       masterGainNode.disconnect();
-    } catch {
-      // Ignore
-    }
+    } catch {}
     masterGainNode = null;
   }
 

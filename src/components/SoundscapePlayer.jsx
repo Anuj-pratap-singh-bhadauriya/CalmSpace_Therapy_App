@@ -6,9 +6,12 @@ import {
   setSoundscapeVolume
 } from '../utils/soundscapes';
 
+const CATEGORIES = ['All', 'Water', 'Nature', 'Meditation', 'Sleep & Focus'];
+
 export default function SoundscapePlayer() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSound, setActiveSound] = useState('rain');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.45);
   const [timerMinutes, setTimerMinutes] = useState(null); // null = infinite
@@ -75,6 +78,9 @@ export default function SoundscapePlayer() {
   };
 
   const currentTrackObj = SOUND_TRACKS.find(t => t.id === activeSound) || SOUND_TRACKS[0];
+  const displayedTracks = selectedCategory === 'All'
+    ? SOUND_TRACKS
+    : SOUND_TRACKS.filter(t => t.category === selectedCategory);
 
   return (
     <>
@@ -99,7 +105,7 @@ export default function SoundscapePlayer() {
             border: playing ? '2px solid #6366f1' : '1px solid rgba(148, 163, 184, 0.25)',
             background: playing
               ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)'
-              : 'rgba(255, 255, 255, 0.92)',
+              : 'rgba(255, 255, 255, 0.95)',
             color: playing ? '#fff' : '#1e293b',
             boxShadow: playing
               ? '0 12px 30px rgba(99, 102, 241, 0.45)'
@@ -116,8 +122,8 @@ export default function SoundscapePlayer() {
           <span style={{ fontSize: 18, animation: playing ? 'pulse 2s infinite' : 'none' }}>
             {playing ? currentTrackObj.emoji : '🎧'}
           </span>
-          <span>
-            {playing ? `${currentTrackObj.name}` : 'Relaxing Sounds'}
+          <span style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {playing ? currentTrackObj.name : 'Relaxing Sounds (16)'}
           </span>
           {playing && (
             <span
@@ -127,6 +133,7 @@ export default function SoundscapePlayer() {
                 borderRadius: '50%',
                 background: '#10b981',
                 boxShadow: '0 0 8px #10b981',
+                flexShrink: 0,
               }}
             />
           )}
@@ -143,7 +150,7 @@ export default function SoundscapePlayer() {
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'flex-end',
-            padding: 24,
+            padding: 20,
             pointerEvents: 'none',
           }}
         >
@@ -153,7 +160,7 @@ export default function SoundscapePlayer() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(15, 23, 42, 0.25)',
+              background: 'rgba(15, 23, 42, 0.35)',
               backdropFilter: 'blur(4px)',
               pointerEvents: 'auto',
             }}
@@ -163,17 +170,17 @@ export default function SoundscapePlayer() {
             style={{
               position: 'relative',
               width: '100%',
-              maxWidth: 420,
-              maxHeight: '90vh',
+              maxWidth: 440,
+              maxHeight: '92vh',
               overflowY: 'auto',
               background: '#ffffff',
-              borderRadius: 28,
-              padding: '24px 22px',
-              boxShadow: '0 30px 70px rgba(15, 23, 42, 0.25)',
+              borderRadius: 24,
+              padding: '22px 20px',
+              boxShadow: '0 25px 60px rgba(15, 23, 42, 0.3)',
               border: '1px solid rgba(99, 102, 241, 0.15)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 18,
+              gap: 16,
               pointerEvents: 'auto',
               animation: 'slideUp 0.25s ease-out',
             }}
@@ -184,11 +191,11 @@ export default function SoundscapePlayer() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 20 }}>🌿</span>
                   <h3 style={{ margin: 0, fontSize: 18, color: '#1e1b4b', fontWeight: 700 }}>
-                    Nature Soundscapes
+                    16 Ambient Soundscapes
                   </h3>
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
-                  Relaxing background audio for breathing, journaling & sleep.
+                  Procedural audio synthesis for breathing, deep focus & sleep.
                 </p>
               </div>
 
@@ -204,15 +211,111 @@ export default function SoundscapePlayer() {
                   fontSize: 16,
                   cursor: 'pointer',
                   color: '#64748b',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 ✕
               </button>
             </div>
 
-            {/* Sound Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-              {SOUND_TRACKS.map(t => {
+            {/* Currently Playing Hero Card (if playing) */}
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 16,
+                background: playing
+                  ? 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)'
+                  : '#f8fafc',
+                border: playing ? '1.5px solid #6366f1' : '1px solid #e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 26 }}>{currentTrackObj.emoji}</span>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    {currentTrackObj.name}
+                  </div>
+                  <div style={{ fontSize: 11, color: playing ? '#4f46e5' : '#64748b', fontWeight: playing ? 600 : 400 }}>
+                    {playing ? 'Active Soundscape • Real-time synthesis' : 'Selected (Click play below)'}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: 12,
+                  border: 'none',
+                  background: playing ? '#ef4444' : '#4f46e5',
+                  color: '#fff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(99, 102, 241, 0.25)',
+                }}
+              >
+                {playing ? '⏸ Pause' : '▶ Play'}
+              </button>
+            </div>
+
+            {/* Category Filter Tabs */}
+            <div
+              style={{
+                display: 'flex',
+                gap: 6,
+                overflowX: 'auto',
+                paddingBottom: 2,
+                msOverflowStyle: 'none',
+                scrollbarWidth: 'none',
+              }}
+            >
+              {CATEGORIES.map(cat => {
+                const isCatActive = selectedCategory === cat;
+                const count = cat === 'All' ? SOUND_TRACKS.length : SOUND_TRACKS.filter(t => t.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    style={{
+                      whiteSpace: 'nowrap',
+                      padding: '5px 12px',
+                      borderRadius: 999,
+                      border: isCatActive ? '1.5px solid #4f46e5' : '1px solid #e2e8f0',
+                      background: isCatActive ? '#4f46e5' : '#ffffff',
+                      color: isCatActive ? '#ffffff' : '#64748b',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Sound Grid with custom scrollbar */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, 1fr)',
+                gap: 8,
+                maxHeight: 260,
+                overflowY: 'auto',
+                paddingRight: 4,
+              }}
+            >
+              {displayedTracks.map(t => {
                 const isSelected = activeSound === t.id;
                 const isCurrentlyPlaying = isSelected && playing;
                 return (
@@ -225,32 +328,32 @@ export default function SoundscapePlayer() {
                       flexDirection: 'column',
                       alignItems: 'flex-start',
                       gap: 4,
-                      padding: '12px 14px',
-                      borderRadius: 18,
+                      padding: '10px 12px',
+                      borderRadius: 16,
                       border: isSelected
                         ? '2px solid #6366f1'
-                        : '1.5px solid rgba(148, 163, 184, 0.2)',
+                        : '1.5px solid rgba(148, 163, 184, 0.18)',
                       background: isSelected
                         ? 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)'
                         : '#f8fafc',
                       cursor: 'pointer',
                       textAlign: 'left',
-                      transition: 'all 0.2s ease',
+                      transition: 'all 0.18s ease',
                       transform: isCurrentlyPlaying ? 'scale(1.02)' : 'none',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                      <span style={{ fontSize: 24 }}>{t.emoji}</span>
+                      <span style={{ fontSize: 22 }}>{t.emoji}</span>
                       {isCurrentlyPlaying && (
-                        <span style={{ fontSize: 11, color: '#4f46e5', fontWeight: 700 }}>
-                          Playing 🔊
+                        <span style={{ fontSize: 10, color: '#4f46e5', fontWeight: 800 }}>
+                          🔊 ON
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
                       {t.name}
                     </span>
-                    <span style={{ fontSize: 11, color: '#64748b', lineHeight: 1.25 }}>
+                    <span style={{ fontSize: 10, color: '#64748b', lineHeight: 1.2 }}>
                       {t.category}
                     </span>
                   </button>
@@ -259,7 +362,7 @@ export default function SoundscapePlayer() {
             </div>
 
             {/* Volume Control */}
-            <div style={{ background: '#f8fafc', padding: '14px 16px', borderRadius: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: '#475569' }}>
                 <span>🔊 Volume</span>
                 <span>{Math.round(volume * 100)}%</span>
@@ -300,7 +403,7 @@ export default function SoundscapePlayer() {
                       flex: 1,
                       padding: '6px 0',
                       borderRadius: 10,
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: 600,
                       border: timerMinutes === opt.val ? '1.5px solid #6366f1' : '1px solid rgba(148,163,184,0.3)',
                       background: timerMinutes === opt.val ? '#e0e7ff' : '#fff',
@@ -314,29 +417,9 @@ export default function SoundscapePlayer() {
               </div>
             </div>
 
-            {/* Master Control Buttons */}
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button
-                type="button"
-                onClick={handleTogglePlay}
-                style={{
-                  flex: 1,
-                  padding: '12px 18px',
-                  borderRadius: 16,
-                  border: 'none',
-                  background: playing
-                    ? 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
-                    : 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-                  color: '#fff',
-                  fontWeight: 700,
-                  fontSize: 14,
-                  cursor: 'pointer',
-                  boxShadow: '0 8px 20px rgba(99, 102, 241, 0.3)',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                {playing ? '⏸ Pause Soundscape' : '▶ Play Soundscape'}
-              </button>
+            {/* Bottom Notice */}
+            <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>
+              💡 Zero network data • Works 100% offline via Web Audio synthesis
             </div>
           </div>
         </div>
