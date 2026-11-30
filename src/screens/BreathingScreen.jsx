@@ -79,11 +79,16 @@ export default function BreathingScreen() {
   const [finished,      setFinished]      = useState(false);
   const [timeLeft,      setTimeLeft]      = useState(300);
   const [phaseIdx,      setPhaseIdx]      = useState(0);
-  const [phaseLeft,     setPhaseLeft]     = useState(0);
+  const [phaseLeft,     setPhaseLeft]     = useState(PATTERNS[0].phases[0].duration);
   const [cycles,        setCycles]        = useState(0);
 
+  // References to keep state in sync without nested updater race conditions
+  const phaseIdxRef = useRef(0);
+  const patternRef = useRef(pattern);
+  patternRef.current = pattern;
+
   // Computed phase
-  const phase = pattern.phases[phaseIdx];
+  const phase = pattern.phases[phaseIdx] || pattern.phases[0];
 
   // Tick ref
   const tickRef = useRef(null);
@@ -91,6 +96,7 @@ export default function BreathingScreen() {
   // ── Reset ──
   const reset = useCallback(() => {
     clearInterval(tickRef.current);
+    phaseIdxRef.current = 0;
     setRunning(false);
     setFinished(false);
     setTimeLeft(totalDuration);
@@ -112,7 +118,7 @@ export default function BreathingScreen() {
           clearInterval(tickRef.current);
           setRunning(false);
           setFinished(true);
-          trackAction('BREATHE_COMPLETE', { patternId: pattern.id });
+          trackAction('BREATHE_COMPLETE', { patternId: patternRef.current.id });
           return 0;
         }
         return t - 1;
@@ -120,26 +126,28 @@ export default function BreathingScreen() {
 
       setPhaseLeft(pl => {
         if (pl <= 1) {
-          // Advance to next phase
-          setPhaseIdx(pi => {
-            const next = (pi + 1) % pattern.phases.length;
-            if (next === 0) setCycles(c => c + 1);
-            setPhaseLeft(pattern.phases[next].duration);
-            return next;
-          });
-          return pattern.phases[0].duration; // temp; overwritten above
+          const phases = patternRef.current.phases;
+          const nextIdx = (phaseIdxRef.current + 1) % phases.length;
+          phaseIdxRef.current = nextIdx;
+          setPhaseIdx(nextIdx);
+          if (nextIdx === 0) {
+            setCycles(c => c + 1);
+          }
+          return phases[nextIdx].duration;
         }
         return pl - 1;
       });
     }, 1000);
 
     return () => clearInterval(tickRef.current);
-  }, [running, pattern]);
+  }, [running, trackAction]);
 
   // ── Start / Pause ──
   const toggle = () => {
     if (finished) { reset(); return; }
     if (!running && phaseLeft === 0) {
+      phaseIdxRef.current = 0;
+      setPhaseIdx(0);
       setPhaseLeft(pattern.phases[0].duration);
     }
     setRunning(r => !r);
