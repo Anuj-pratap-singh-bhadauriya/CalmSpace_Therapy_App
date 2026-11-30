@@ -11,8 +11,11 @@ import ChatbotScreen from './screens/ChatbotScreen';
 import GamesScreen from './screens/GamesScreen';
 import BreathingScreen from './screens/BreathingScreen';
 import MoodTrackerScreen from './screens/MoodTrackerScreen';
+import AchievementsScreen from './screens/AchievementsScreen';
 import TopNavBar from './components/TopNavBar';
 import SoundscapePlayer from './components/SoundscapePlayer';
+import AchievementToast from './components/AchievementToast';
+import { GamificationProvider } from './context/GamificationContext';
 import { PAGES } from './utils/constants';
 
 function AppInner() {
@@ -32,20 +35,22 @@ function AppInner() {
         />
 
         <main className={`pb-24 pt-6${darkMode ? ' dark-main' : ''}`}>
-          {currentPage === PAGES.HOME      && <HomeScreen      setCurrentPage={setCurrentPage} />}
-          {currentPage === PAGES.MOOD      && <MoodTrackerScreen />}
-          {currentPage === PAGES.JOURNAL   && <JournalScreen />}
-          {currentPage === PAGES.GOALS     && <GoalTrackerScreen />}
-          {currentPage === PAGES.GAMES     && <GamesScreen />}
-          {currentPage === PAGES.COMMUNITY && <CommunityScreen />}
-          {currentPage === PAGES.CHAT      && <ChatbotScreen />}
-          {currentPage === PAGES.BREATHE   && <BreathingScreen />}
+          {currentPage === PAGES.HOME         && <HomeScreen         setCurrentPage={setCurrentPage} />}
+          {currentPage === PAGES.MOOD         && <MoodTrackerScreen />}
+          {currentPage === PAGES.JOURNAL      && <JournalScreen />}
+          {currentPage === PAGES.ACHIEVEMENTS && <AchievementsScreen setCurrentPage={setCurrentPage} />}
+          {currentPage === PAGES.GOALS        && <GoalTrackerScreen />}
+          {currentPage === PAGES.GAMES        && <GamesScreen />}
+          {currentPage === PAGES.COMMUNITY    && <CommunityScreen />}
+          {currentPage === PAGES.CHAT         && <ChatbotScreen />}
+          {currentPage === PAGES.BREATHE      && <BreathingScreen />}
         </main>
 
         {authPage === 'login' && (
           <LoginScreen setAuthPage={setAuthPage} setCurrentPage={setCurrentPage} />
         )}
 
+        <AchievementToast setCurrentPage={setCurrentPage} />
         <SoundscapePlayer />
       </div>
     </Router>
@@ -56,7 +61,9 @@ function App() {
   return (
     <DarkModeProvider>
       <FirebaseProvider>
-        <AppInner />
+        <GamificationProvider>
+          <AppInner />
+        </GamificationProvider>
       </FirebaseProvider>
     </DarkModeProvider>
   );

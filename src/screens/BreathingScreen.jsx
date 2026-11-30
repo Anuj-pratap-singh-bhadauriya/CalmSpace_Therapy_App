@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useGamification } from '../context/GamificationContext';
 
 // ── Breathing patterns ────────────────────────────────────────────────────
 const PATTERNS = [
@@ -71,6 +72,7 @@ function fmt(secs) {
 
 // ── Main Component ────────────────────────────────────────────────────────
 export default function BreathingScreen() {
+  const { trackAction } = useGamification();
   const [pattern,       setPattern]       = useState(PATTERNS[0]);
   const [totalDuration, setTotalDuration] = useState(300);  // seconds
   const [running,       setRunning]       = useState(false);
@@ -110,6 +112,7 @@ export default function BreathingScreen() {
           clearInterval(tickRef.current);
           setRunning(false);
           setFinished(true);
+          trackAction('BREATHE_COMPLETE', { patternId: pattern.id });
           return 0;
         }
         return t - 1;

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { collection, query, onSnapshot, addDoc, doc, deleteDoc } from 'firebase/firestore';
 import { FirebaseContext } from '../context/FirebaseContext';
+import { useGamification } from '../context/GamificationContext';
 import { analyzeJournalSentimentLocal, analyzeJournalWithGemini } from '../utils/sentimentEngine';
 
 const moodOptions = [
@@ -30,6 +31,7 @@ const formatDate = (value, withTime = false) => {
 
 export default function JournalScreen() {
   const { db, auth } = useContext(FirebaseContext);
+  const { trackAction } = useGamification();
 
   const [entries, setEntries] = useState(() => {
     try {
@@ -182,6 +184,7 @@ export default function JournalScreen() {
     setLoading(false);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2000);
+    trackAction('JOURNAL_CREATED');
 
     // Sync to Firestore quietly in the background without blocking UI
     if (auth?.currentUser && db && !auth.currentUser.isAnonymous) {

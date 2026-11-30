@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { key: PAGES.MOOD, label: 'Mood' },
   { key: PAGES.JOURNAL, label: 'Journal' },
   { key: PAGES.BREATHE, label: 'Breathe' },
+  { key: PAGES.ACHIEVEMENTS, label: '🏆 Badges' },
   { key: PAGES.GOALS, label: 'Goals' },
   { key: PAGES.GAMES, label: 'Games' },
   { key: PAGES.COMMUNITY, label: 'Community' },

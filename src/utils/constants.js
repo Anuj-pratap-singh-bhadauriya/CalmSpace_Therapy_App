@@ -7,6 +7,7 @@ export const PAGES = {
   GAMES: 'GAMES',
   COMMUNITY: 'COMMUNITY',
   CHAT: 'CHAT',
+  ACHIEVEMENTS: 'ACHIEVEMENTS',
 };
 
 export const VENUS_PALETTE = {

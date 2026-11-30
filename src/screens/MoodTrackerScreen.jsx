@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { collection, doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { FirebaseContext } from '../context/FirebaseContext';
+import { useGamification } from '../context/GamificationContext';
 
 // ── Mood Levels ───────────────────────────────────────────────────────────
 const MOODS = [
@@ -39,6 +40,7 @@ const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function MoodTrackerScreen() {
   const { user, db } = useContext(FirebaseContext);
+  const { trackAction } = useGamification();
 
   // Calendar navigation state
   const todayDate = new Date();
@@ -133,6 +135,7 @@ export default function MoodTrackerScreen() {
 
     setSavedAlert(true);
     setTimeout(() => setSavedAlert(false), 2500);
+    trackAction('MOOD_LOGGED');
   };
 
   const toggleFactor = (fId) => {

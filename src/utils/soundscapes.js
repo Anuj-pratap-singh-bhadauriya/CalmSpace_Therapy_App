@@ -714,3 +714,35 @@ export function getSoundscapeState() {
     currentSoundId
   };
 }
+
+/**
+ * Play a soothing, crystal-clear achievement unlock chime
+ * Pentatonic ascending arpeggio (C5 -> E5 -> G5 -> C6) with warm reverb decay.
+ */
+export function playAchievementChime() {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+    
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+
+      gain.gain.setValueAtTime(0, now + idx * 0.1);
+      gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.1 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.1 + 0.85);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now + idx * 0.1);
+      osc.stop(now + idx * 0.1 + 0.9);
+    });
+  } catch (err) {
+    console.warn('Achievement chime error:', err);
+  }
+}

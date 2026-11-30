@@ -1,5 +1,6 @@
 ﻿import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { FirebaseContext } from '../context/FirebaseContext';
+import { useGamification } from '../context/GamificationContext';
 import { fetchWithRetry } from '../utils/apiHelpers';
 
 const styles = {
@@ -269,6 +270,7 @@ const extractTextFromResponse = data => {
 
 export default function ChatbotScreen() {
   const { auth } = useContext(FirebaseContext);
+  const { trackAction } = useGamification();
   const [messages, setMessages] = useState([
     { role: 'model', text: "Hello! I'm CalmBot, your calm assistant. How can I support you today?" },
   ]);
@@ -292,6 +294,7 @@ export default function ChatbotScreen() {
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setLoading(true);
+    trackAction('CHAT_SENT');
 
     try {
       let botText = null;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext, useMemo } from 'react';
 import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { FirebaseContext } from '../context/FirebaseContext';
+import { useGamification } from '../context/GamificationContext';
 import HomeLogo from '../components/HomeLogo';
 import AnimatedMoodChart from '../components/AnimatedMoodChart';
 
@@ -146,6 +147,7 @@ const styles = {
 
 export default function HomeScreen({ setCurrentPage }) {
   const { db, auth } = useContext(FirebaseContext);
+  const { levelInfo, xp, unlockedBadges, badges } = useGamification();
   const [moods, setMoods] = useState([]);
   const [goals, setGoals] = useState([]);
   const [goalProgress, setGoalProgress] = useState(0);
@@ -348,12 +350,87 @@ export default function HomeScreen({ setCurrentPage }) {
           </aside>
         </section>
 
+        {/* ── Mindful Gamification & Rank Card ── */}
+        <section
+          style={{
+            ...styles.card,
+            background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%)',
+            color: '#fff',
+            padding: '24px 28px',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+          className="responsive-card"
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div
+                style={{
+                  fontSize: 38,
+                  width: 60,
+                  height: 60,
+                  borderRadius: '50%',
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  border: '2px solid rgba(251, 191, 36, 0.6)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 0 20px rgba(251, 191, 36, 0.35)',
+                  flexShrink: 0,
+                }}
+              >
+                {levelInfo?.emoji || '🌱'}
+              </div>
+              <div>
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                  Level {levelInfo?.level || 1} • {levelInfo?.title || 'Mindful Novice'}
+                </span>
+                <h3 style={{ margin: '2px 0 0', fontSize: 20, fontWeight: 800, color: '#fff' }}>
+                  {xp || 0} Mindful XP Earned
+                </h3>
+                <span style={{ fontSize: 12, color: '#c7d2fe' }}>
+                  {Object.keys(unlockedBadges || {}).length} of {badges?.length || 13} Mindful Badges Unlocked
+                </span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setCurrentPage('ACHIEVEMENTS')}
+              style={{
+                border: 'none',
+                borderRadius: 999,
+                padding: '10px 20px',
+                background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+                color: '#1e1b4b',
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: 'pointer',
+                boxShadow: '0 8px 20px rgba(251, 191, 36, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              View All Badges 🏆 →
+            </button>
+          </div>
+        </section>
+
         <section style={{ ...styles.card, gap: 18 }}>
           <header>
             <h3 style={{ margin: 0, fontSize: 22, color: '#1e1b4b' }}>Quick actions</h3>
             <p style={{ margin: '6px 0 0', color: '#475569' }}>Stay consistent with mindful routines</p>
           </header>
           <div style={styles.quickActions}>
+            <button
+              onClick={() => setCurrentPage('ACHIEVEMENTS')}
+              style={styles.quickActionBtn}
+              onMouseEnter={e => liftButton(e.currentTarget, '0 16px 30px rgba(99, 102, 241, 0.18)')}
+              onMouseLeave={e => resetButton(e.currentTarget, '0 0 0 rgba(0,0,0,0)')}
+            >
+              <span style={{ fontSize: 18, fontWeight: 600, color: '#312e81' }}>🏆 Mindful Badges</span>
+              <span>Track your wellness XP, habits, and unlock badges.</span>
+            </button>
             <button
               onClick={() => setCurrentPage('JOURNAL')}
               style={styles.quickActionBtn}

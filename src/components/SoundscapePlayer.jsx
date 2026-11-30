@@ -5,10 +5,12 @@ import {
   stopSoundscape,
   setSoundscapeVolume
 } from '../utils/soundscapes';
+import { useGamification } from '../context/GamificationContext';
 
 const CATEGORIES = ['All', 'Water', 'Nature', 'Meditation', 'Sleep & Focus'];
 
 export default function SoundscapePlayer() {
+  const { trackAction } = useGamification();
   const [isOpen, setIsOpen] = useState(false);
   const [activeSound, setActiveSound] = useState('rain');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -47,6 +49,7 @@ export default function SoundscapePlayer() {
     setActiveSound(soundId);
     playSoundscape(soundId, volume);
     setPlaying(true);
+    trackAction('SOUND_PLAYED', { soundId });
   };
 
   const handleTogglePlay = () => {
@@ -55,6 +58,7 @@ export default function SoundscapePlayer() {
     } else {
       playSoundscape(activeSound, volume);
       setPlaying(true);
+      trackAction('SOUND_PLAYED', { soundId: activeSound });
     }
   };
 
