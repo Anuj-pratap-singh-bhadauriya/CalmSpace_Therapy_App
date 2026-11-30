@@ -1,5 +1,13 @@
 # 🌿 CalmSpace — Full-Stack Mindfulness & Therapy Web App
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-calmspace--therapy--app.onrender.com-brightgreen?style=for-the-badge&logo=render)](https://calmspace-therapy-app.onrender.com)
+[![REST API](https://img.shields.io/badge/REST_API-Live_Endpoints-blue?style=for-the-badge&logo=fastapi)](https://calmspace-therapy-app.onrender.com/api)
+[![Status](https://img.shields.io/badge/Status-Online_24%2F7-emerald?style=for-the-badge)](https://calmspace-therapy-app.onrender.com/api/health)
+
+> 🚀 **Live Production Web Application:** **[https://calmspace-therapy-app.onrender.com](https://calmspace-therapy-app.onrender.com)**  
+> 📡 **Interactive REST API Directory:** **[https://calmspace-therapy-app.onrender.com/api](https://calmspace-therapy-app.onrender.com/api)**  
+> 💚 **Live Server Health & AI Check:** **[https://calmspace-therapy-app.onrender.com/api/health](https://calmspace-therapy-app.onrender.com/api/health)**
+
 CalmSpace is a modern, full-stack mindfulness and mental wellness web application built with **React, Vite, Node.js, Express, and Firebase**. Designed to help individuals unwind, reflect, build healthy habits, and manage daily stress through interactive tools, AI support, and guided reflections.
 
 ---
