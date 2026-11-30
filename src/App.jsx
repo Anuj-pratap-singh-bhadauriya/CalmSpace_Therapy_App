@@ -12,6 +12,7 @@ import GamesScreen from './screens/GamesScreen';
 import BreathingScreen from './screens/BreathingScreen';
 import MoodTrackerScreen from './screens/MoodTrackerScreen';
 import TopNavBar from './components/TopNavBar';
+import SoundscapePlayer from './components/SoundscapePlayer';
 import { PAGES } from './utils/constants';
 
 function AppInner() {
@@ -44,6 +45,8 @@ function AppInner() {
         {authPage === 'login' && (
           <LoginScreen setAuthPage={setAuthPage} setCurrentPage={setCurrentPage} />
         )}
+
+        <SoundscapePlayer />
       </div>
     </Router>
   );
