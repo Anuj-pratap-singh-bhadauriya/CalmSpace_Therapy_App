@@ -290,10 +290,26 @@ export default function HomeScreen({ setCurrentPage }) {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 color: '#475569',
+                flexWrap: 'wrap',
+                gap: 12,
               }}
             >
               <span>Trend: {moodTrend}</span>
-              <span style={{ fontSize: 14 }}>Keep logging to unlock deeper insights</span>
+              <button
+                onClick={() => setCurrentPage('MOOD')}
+                style={{
+                  border: 'none',
+                  borderRadius: 999,
+                  padding: '8px 16px',
+                  background: 'rgba(99, 102, 241, 0.12)',
+                  color: '#4f46e5',
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
+                Open Mood Calendar 📊 →
+              </button>
             </footer>
           </article>
 

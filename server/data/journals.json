@@ -1,0 +1,18 @@
+[
+  {
+    "id": "journal-seed-1",
+    "text": "Started my mindfulness journey on CalmSpace today. Feeling hopeful and looking forward to building calmer daily habits.",
+    "mood": 4,
+    "date": "2026-11-28T10:00:00.000Z",
+    "analysis": {
+      "sentiment": "Uplifting",
+      "emotionalTone": "Hopeful, Grateful & Focused",
+      "positivityScore": 82,
+      "badgeColor": "#10b981",
+      "emoji": "☀️",
+      "themes": ["Mindful Self-Care", "Daily Mindset"],
+      "supportiveInsight": "Beginning with a clear, positive intention sets a gentle foundation for psychological resilience.",
+      "recommendedAction": "Take 3 deep breaths and celebrate taking this first step."
+    }
+  }
+]

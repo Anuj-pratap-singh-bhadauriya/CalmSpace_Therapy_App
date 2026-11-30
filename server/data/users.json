@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user-admin-1",
+    "name": "Anuj Pratap Singh Bhadauriya",
+    "email": "anuj26bhadauriya@gmail.com",
+    "passwordHash": "$2b$10$JPzx0j88RVpNgv4jJF9EiOVJd2gjLwh0EhTR3Ek8hnz35VO9baKDq",
+    "role": "admin",
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=Anuj",
+    "createdAt": "2026-11-28T00:00:00.000Z"
+  },
+  {
+    "id": "user-guest-1",
+    "name": "CalmSpace Guest",
+    "email": "guest@calmspace.app",
+    "passwordHash": "$2b$10$71N4Ostf.MmhT6PdgZKK4ePLGsCdYy27p7wreEDFXqex188DdZvVa",
+    "role": "user",
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=Guest",
+    "createdAt": "2026-11-28T00:00:00.000Z"
+  }
+]

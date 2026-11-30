@@ -10,6 +10,7 @@ import CommunityScreen from './screens/CommunityScreen';
 import ChatbotScreen from './screens/ChatbotScreen';
 import GamesScreen from './screens/GamesScreen';
 import BreathingScreen from './screens/BreathingScreen';
+import MoodTrackerScreen from './screens/MoodTrackerScreen';
 import TopNavBar from './components/TopNavBar';
 import { PAGES } from './utils/constants';
 
@@ -31,6 +32,7 @@ function AppInner() {
 
         <main className={`pb-24 pt-6${darkMode ? ' dark-main' : ''}`}>
           {currentPage === PAGES.HOME      && <HomeScreen      setCurrentPage={setCurrentPage} />}
+          {currentPage === PAGES.MOOD      && <MoodTrackerScreen />}
           {currentPage === PAGES.JOURNAL   && <JournalScreen />}
           {currentPage === PAGES.GOALS     && <GoalTrackerScreen />}
           {currentPage === PAGES.GAMES     && <GamesScreen />}

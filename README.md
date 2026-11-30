@@ -1,16 +1,73 @@
-# 🌿 CalmSpace — Mindfulness & Therapy App
+# 🌿 CalmSpace — Full-Stack Mindfulness & Therapy Web App
 
-CalmSpace is a modern, full-stack mindfulness and mental wellness web application built with **React, Vite, and Firebase**. Designed to help individuals unwind, reflect, build healthy habits, and manage daily stress through interactive tools and guided reflections.
+CalmSpace is a modern, full-stack mindfulness and mental wellness web application built with **React, Vite, Node.js, Express, and Firebase**. Designed to help individuals unwind, reflect, build healthy habits, and manage daily stress through interactive tools, AI support, and guided reflections.
 
 ---
 
-## ✨ Features
+## 🚀 Full-Stack Architecture & Backend REST APIs
+
+CalmSpace features a robust, modular **Node.js & Express.js MVC REST API** (`server/server.js`) running alongside the React & Vite frontend:
+
+### 📡 API Endpoints Directory
+
+| Category | Endpoint | Method | Description |
+|---|---|---|---|
+| **Authentication** | `/api/auth/register` | `POST` | Register new user with input validation, bcrypt password hashing & JWT generation. |
+| **Authentication** | `/api/auth/login` | `POST` | Authenticate credentials and issue 7-day secure JWT session Bearer token. |
+| **Authentication** | `/api/auth/me` | `GET` | Protected Route: Fetch currently authenticated user profile via Bearer token. |
+| **Authorization** | `/api/auth/admin/users` | `GET` | RBAC Protected: Admin-only access to view platform user directory. |
+| **AI Therapy** | `/api/chat` | `POST` | Conversational CalmBot powered by Gemini 3.5 Flash Lite with multi-lingual Hinglish/English support and offline fallback. |
+| **AI Therapy** | `/api/chat/prompts` | `GET` | Curated therapeutic prompt starters for quick reflection. |
+| **Journaling** | `/api/journal/analyze` | `POST` | Clinical psychological sentiment analysis (Positivity score %, emotional tone, themes, insights). |
+| **Journaling** | `/api/journal` | `GET` | Retrieve saved journal reflections with mood and keyword search filtering. |
+| **Journaling** | `/api/journal` | `POST` | Save reflection with auto-generated sentiment analysis and file persistence. |
+| **Journaling** | `/api/journal/:id` | `DELETE` | Delete reflection by unique ID. |
+| **Mood Tracker** | `/api/mood/log` | `POST` | Record daily mood check-in with factors (sleep, work, meditation, etc.). |
+| **Mood Tracker** | `/api/mood/logs` | `GET` | Retrieve all check-ins for the monthly interactive calendar. |
+| **Mood Tracker** | `/api/mood/analytics` | `GET` | Calculate current streak, longest streak, 7-day trend, and top positive/stress factors. |
+| **Wellness** | `/api/wellness/affirmations/today` | `GET` | Rotational daily mindfulness affirmation based on calendar day. |
+| **Wellness** | `/api/wellness/helplines` | `GET` | Verified 24/7 crisis numbers (Tele-MANAS 14416, KIRAN, AASRA, International). |
+| **Wellness** | `/api/wellness/breathing-guides` | `GET` | Breathwork timing configs (Box, 4-7-8, Deep Calm, Energizing). |
+| **System** | `/api/health` | `GET` | Live uptime, memory usage, and Gemini integration health check. |
+| **System** | `/api` | `GET` | Self-documenting interactive REST API directory. |
+
+---
+
+## 🛠️ Quick Setup & 1-Command Startup
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Anuj-pratap-singh-bhadauriya/CalmSpace_Therapy_App.git
+cd CalmSpace_Therapy_App
+```
+
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Run Frontend + Backend (1-Command)
+```bash
+# Runs both Node.js API (Port 3000) and React Vite (Port 5170) concurrently:
+npm run dev:all
+
+# OR simply double click on Windows:
+start.bat
+```
+- Frontend UI: **[http://localhost:5170](http://localhost:5170)**
+- Backend REST API: **[http://localhost:3000/api](http://localhost:3000/api)**
+- Server Health Check: **[http://localhost:3000/api/health](http://localhost:3000/api/health)**
 
 - 🔐 **Authentication & Security:** 
   - Email & Password sign-up and sign-in with email format validation.
   - Email verification workflow & password reset recovery.
   - Google Authentication & Instant Guest Demo access.
 - 🌙 **Dark Mode:** System-wide dark/light mode toggle with theme persistence in `localStorage`.
+- 📊 **Daily Mood Tracker & Calendar:**
+  - 5-tier mood scale with emojis (Radiant, Good, Okay, Down, Stressed).
+  - Influencing factors selector (Work, Sleep, Family, Health, Exercise, etc.) & daily reflection note.
+  - Interactive monthly calendar showing mood history, check-in badges, and day inspector.
+  - Streak tracking, monthly average wellness score, and mood distribution analytics.
 - 🫁 **Breathing Timer:**
   - 4 scientific techniques: *Box Breathing*, *4-7-8 Breathing*, *Calm Breathing*, and *Energizing Breath*.
   - Smooth animated expanding/contracting breathing circle with SVG progress ring.
@@ -58,15 +115,25 @@ Open **[http://localhost:5173/](http://localhost:5173/)** (or the port displayed
 
 ```
 CalmSpace_Therapy_App/
-├── src/
+├── server/              # Node.js & Express.js REST API Backend
+│   ├── config/          # Environment & Gemini AI config
+│   ├── controllers/     # Chat, Journal, Mood, Wellness controllers
+│   ├── data/            # File-based JSON persistent data store
+│   ├── middleware/      # Request logger & global error handlers
+│   ├── routes/          # Modular API routes (/api/chat, /api/mood, etc.)
+│   ├── services/        # Gemini 3.5 Flash Lite & Sentiment NLP engines
+│   └── server.js        # Main Express application entry point
+├── src/                 # React & Vite Frontend
 │   ├── components/      # Reusable UI components (TopNavBar, HomeLogo, etc.)
 │   ├── context/         # FirebaseContext, DarkModeContext
 │   ├── games/           # Mini wellness and grounding games
 │   ├── screens/         # Screens (HomeScreen, BreathingScreen, JournalScreen, etc.)
 │   ├── styles/          # theme.css & responsive styling
-│   ├── utils/           # Constants and API helpers
+│   ├── utils/           # SentimentEngine, Constants and API helpers
 │   ├── App.jsx          # Root application component
 │   └── main.jsx         # Application entry point
+├── .env                 # API Keys & Port configurations
+├── start.bat            # 1-Click Windows startup launcher
 ├── index.html
 ├── package.json
 └── vite.config.js

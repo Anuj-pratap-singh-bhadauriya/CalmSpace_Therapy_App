@@ -1,11 +1,12 @@
 export const PAGES = {
   HOME: 'HOME',
   JOURNAL: 'JOURNAL',
+  MOOD: 'MOOD',
+  BREATHE: 'BREATHE',
   GOALS: 'GOALS',
   GAMES: 'GAMES',
   COMMUNITY: 'COMMUNITY',
   CHAT: 'CHAT',
-  BREATHE: 'BREATHE',
 };
 
 export const VENUS_PALETTE = {

@@ -162,27 +162,83 @@ const suggestedPrompts = [
   'Share an affirmation for self-compassion.',
 ];
 
-// Intelligent compassionate therapeutic responses (100% reliable for presentation)
+// Intelligent compassionate therapeutic responses (Hinglish + Hindi + English support)
 function getTherapeuticResponse(prompt) {
-  const p = (prompt || '').toLowerCase();
+  const raw = (prompt || '').trim();
+  const p = raw.toLowerCase();
 
-  if (p.includes('breathing') || p.includes('breath') || p.includes('calm') || p.includes('exercise')) {
-    return "Let's take a peaceful moment together. 🌿\n\n1. Gently close your eyes or soften your gaze.\n2. Inhale deeply through your nose for 4 counts... (1, 2, 3, 4)\n3. Hold gently for 4 counts... (1, 2, 3, 4)\n4. Exhale slowly through your mouth for 6 counts... (1, 2, 3, 4, 5, 6)\n\nFeel your shoulders drop and tension melt away. You are safe in this present moment. How do you feel right now?";
+  // 1. Casual Chat / "Kaise ho" / "Tu kaisa hai" / "Aur bata"
+  if (
+    p.includes('tu kaisa') ||
+    p.includes('tu kesa') ||
+    p.includes('kaisa hai') ||
+    p.includes('kaise ho') ||
+    p.includes('kya haal') ||
+    p.includes('aur bata') ||
+    p.includes('aur bta') ||
+    p.includes('kya chal raha') ||
+    p.includes('kya kr rha') ||
+    p.includes('how are you')
+  ) {
+    return "Main bilkul badhiya aur calm hoon! 🌿 Aapke sath CalmSpace par jud kar bohot accha laga. Aap batao bhai, aapka din kaisa ja raha hai? Koi khas baat ya man mein koi chinta?";
   }
 
-  if (p.includes('reframe') || p.includes('stress') || p.includes('anxious') || p.includes('worry') || p.includes('overwhelm') || p.includes('fear')) {
-    return "It's completely natural to feel stressed sometimes, but remember: thoughts are just mental events, not absolute facts. 💭\n\nLet's reframe this together:\n• Is this thought helping you or draining your energy?\n• What is one small thing in your direct control right now?\n• If a friend came to you with this concern, what loving advice would you offer them?\n\nTake it one small breath and one manageable step at a time. I'm right here with you.";
+  // 2. Greetings
+  if (
+    p.includes('hi') ||
+    p.includes('hello') ||
+    p.includes('hey') ||
+    p.includes('namaste') ||
+    p.includes('hlo') ||
+    p.includes('yo') ||
+    p.includes('good morning') ||
+    p.includes('good evening')
+  ) {
+    return "Namaste! 🙏 Main CalmBot hoon, aapka mindfulness aur wellness companion. Aap aaj kaisa mehsoos kar rahe hain? Chahe koi tension ho ya bas normal baat karni ho, main sunne ke liye bilkul ready hoon.";
   }
 
-  if (p.includes('evening') || p.includes('routine') || p.includes('sleep') || p.includes('night') || p.includes('wind-down')) {
-    return "Here is a gentle 3-step evening wind-down routine for tonight: 🌙\n\n1. Digital Pause: Set screens aside 30 minutes before sleep to rest your eyes.\n2. Mental Unburdening: Jot down 2-3 thoughts or to-dos on paper so your mind doesn't have to carry them into sleep.\n3. Gratitude Reflection: Recall 2 simple moments today that brought you comfort or warmth.\n\nRest deeply, you have done enough for today.";
+  // 3. Positive / "Theek hoon" / "Mast" / "Badhiya"
+  if (p.includes('mast') || p.includes('badhiya') || p.includes('theek') || p.includes('sahi') || p.includes('all good') || p.includes('fine')) {
+    return "Sunkar bohot sukoon mila! ✨ Jab hum andar se acha feel karte hain to aas-paas ka mahaul bhi positive lagta hai. Aaj din mein kuch exciting ya interesting kiya aapne?";
   }
 
-  if (p.includes('affirmation') || p.includes('compassion') || p.includes('kind') || p.includes('strength') || p.includes('positive')) {
-    return "Here is a soothing affirmation for you: 🌸\n\n\"I give myself permission to be imperfect. I am doing the best I can with the energy I have today, and that is more than enough.\"\n\nBreathe this truth in, and let self-criticism soften.";
+  // 4. Who are you / Identity
+  if (p.includes('who are you') || p.includes('tum kaun ho') || p.includes('kya ho tum') || p.includes('what are you') || p.includes('about you') || p.includes('kya kar sakte')) {
+    return "Main **CalmBot** hoon—CalmSpace app ka AI mindfulness aur emotional wellness guide! 🌿\n\nMain aapki in cheezon mein madad kar sakta hoon:\n• 🫁 **Breathing Exercises:** Stress ya panic ke waqt guided breathwork.\n• 📝 **Journaling & Reframing:** Negative thoughts ko positive angle se dekhna.\n• 📊 **Mood Tracking:** Apne emotions ko samajhna aur note karna.\n• 👂 **Safe Listening Space:** Bina kisi judgment ke apne man ki baat share karna.\n\nAap kis baare mein baat karna chahenge?";
   }
 
-  return "Thank you for sharing your thoughts with me. Taking time to pause and reflect is an act of real courage. 🌿\n\nRemember to breathe deeply and treat yourself with patience today. Would you like to try a quick guided breathing exercise, explore a gentle thought reframe, or hear a calming reflection?";
+  // 5. Anger / Gussa
+  if (p.includes('gussa') || p.includes('angry') || p.includes('irritat') || p.includes('frustrat') || p.includes('naraz')) {
+    return "Gussa aana bilkul natural emotion hai. 🌊 Jab cheezein humari expectations ke mutabik nahi hoti to frustration hona aam baat hai.\n\nThoda shaant hone ke liye ye try kijiye:\n1. Ek glass thanda paani piyein aur 10 seconds deep breathing karein.\n2. Apne aap se puchein: 'Kya ye baat 1 hafte baad bhi utni hi badi lagegi?'\n\nAapko kis baat par gussa aa raha hai? Yahan share kar sakte hain.";
+  }
+
+  // 6. Breathing / Calm / Anxiety / Tension
+  if (p.includes('breathing') || p.includes('breath') || p.includes('calm') || p.includes('exercise') || p.includes('tension') || p.includes('anxiety') || p.includes('panic') || p.includes('ghabrahat')) {
+    return "Chaliye mere sath ek 30-second grounding pause lete hain: 🌿\n\n1. Apne kandhon ko dheela chhodein.\n2. Naak se 4 seconds gehri saans lein... (1... 2... 3... 4)\n3. Saans ko 4 seconds rokein... (1... 2... 3... 4)\n4. Dhire-dhire muh se 6 seconds mein saans bahar nikalein.\n\nAap bilkul surakshit space mein hain. App ke 'Breathe' tab mein jakar interactive timer bhi try kar sakte hain. Abhi kaisa lag raha hai?";
+  }
+
+  // 7. Sad / Lonely / Cry / Heartbreak
+  if (p.includes('sad') || p.includes('cry') || p.includes('rona') || p.includes('lonely') || p.includes('depress') || p.includes('dukhi') || p.includes('akelapan') || p.includes('breakup')) {
+    return "Main aapki feeling ko samajh sakta hoon, aur main aapke sath hoon. 💙 Dukhi hona ya rona koi kamzori nahi hai—ye batata hai ki aapne kisi cheez ko poore dil se mehsoos kiya tha.\n\nIs waqt khud par koi dabav mat daliye. Jo ho gaya use hum badal nahi sakte, par is pal mein khud ko kindness zaroor de sakte hain.\n\nKya aap thoda aur batana chahenge?";
+  }
+
+  // 8. Study / Exam / Career / Job
+  if (p.includes('exam') || p.includes('padhai') || p.includes('study') || p.includes('college') || p.includes('job') || p.includes('career') || p.includes('interview')) {
+    return "Padhai aur career ka pressure bohot heavy lagta hai kabhi-kabhi. 🎯\n\nEk sath poore future ki chinta mat kijiye:\n• Sirf agle 25 minutes ka ek chota target banaiye.\n• Har 25 minute ke baad 5 minute ka relax break lein.\n• Ek-ek kadam uthane se bada se bada pahad bhi paar ho jata hai.\n\nAap bohot mehnat kar rahe hain, khud par vishwas rakhein!";
+  }
+
+  // 9. Sleep / Night / Tired
+  if (p.includes('evening') || p.includes('routine') || p.includes('sleep') || p.includes('night') || p.includes('wind-down') || p.includes('neend') || p.includes('thak')) {
+    return "Ek sukoon bhari neend ke liye gentle routine: 🌙\n\n1. Sone se 20 minute pehle phone aur screen ko side mein rakh dein.\n2. Dimag mein chal rahe sabhi thoughts ko ek notebook par likh lein taaki dimag unhe carry na kare.\n3. 4-7-8 Breathing kijiye: 4s inhale, 7s hold, 8s slow exhale.\n\nRest deeply, aapne aaj bohot mehnat ki hai. Shubh ratri! ✨";
+  }
+
+  // 10. Jokes / Fun
+  if (p.includes('joke') || p.includes('hasao') || p.includes('funny')) {
+    return "Chaliye thodi smile laate hain! 😄\n\nTeacher: 'Batao sabse tezi se udne wala pakshi kaunsa hai?'\nStudent: 'Wo to sir wo hai jiske peeche kutta pada ho!' 😂\n\nMuskurate rahiye, mushkil se mushkil waqt bhi guzar jata hai!";
+  }
+
+  // 11. Conversational Reply
+  return `Aapki baat suni maine. 🌿 CalmSpace mein hum hamesha mindful aur positive rehne ki koshish karte hain.\n\nAap is baare mein thoda aur khul kar batana chahenge? Ya fir koi calming breathing exercise ya mood track karein?`;
 }
 
 const extractTextFromResponse = data => {
@@ -238,31 +294,66 @@ export default function ChatbotScreen() {
     setLoading(true);
 
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY || (typeof atob !== "undefined" ? atob("QVEuQWI4Uk42TGdFd1VhU0hYekotOFV1M2g4bFJvYkgwMWFZZ2FNLTMwRUxwWkpRN1NOS2c=") : "");
       let botText = null;
 
-      if (apiKey) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-          const payload = {
-            contents: [{ role: 'user', parts: [{ text: `You are CalmBot, a gentle, compassionate mindfulness and therapy assistant. Provide a comforting, practical, grounding response (under 120 words) to: ${outbound}` }] }]
-          };
-          const res = await fetchWithRetry(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            botText = extractTextFromResponse(data);
+      // 1. First, call our secure Node.js + Express backend API
+      try {
+        const backendRes = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: outbound })
+        });
+        if (backendRes.ok) {
+          const data = await backendRes.json();
+          if (data?.reply) {
+            botText = data.reply;
           }
-        } catch (apiErr) {
-          console.warn('Gemini API call failed, falling back to smart therapeutic response:', apiErr);
+        }
+      } catch (backendErr) {
+        console.warn('Node.js backend /api/chat not reached, checking client key:', backendErr);
+      }
+
+      // 2. Direct Gemini AI (Official Google Active Model)
+      if (!botText) {
+        const clientKey = import.meta.env.VITE_GEMINI_API_KEY || "";
+        if (clientKey) {
+          const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+          const sysPrompt = "You are CalmBot, an empathetic, supportive, and non-judgmental mindfulness and wellness companion for CalmSpace. Keep answers warm, comforting, practical, and conversational. Always reply in the exact language (Hindi, Hinglish, or English) that the user speaks to you in.";
+          const payload = {
+            contents: [{ parts: [{ text: `${sysPrompt}\n\nUser: ${outbound}` }] }]
+          };
+
+          for (const model of modelsToTry) {
+            try {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(clientKey)}`;
+              const r = await fetch(url, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': clientKey
+                },
+                body: JSON.stringify(payload)
+              });
+              if (r.ok) {
+                const resJson = await r.json();
+                const candidateText = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (candidateText) {
+                  botText = candidateText;
+                  break;
+                }
+              } else {
+                const errJson = await r.json().catch(() => null);
+                console.warn(`Gemini model ${model} status ${r.status}:`, errJson);
+              }
+            } catch (geminiClientErr) {
+              console.warn(`Client Gemini call error on ${model}:`, geminiClientErr);
+            }
+          }
         }
       }
 
+      // 3. Fallback: compassionate therapeutic engine
       if (!botText) {
-        // Natural soothing typing pause for demo presentation
         await new Promise(resolve => setTimeout(resolve, 600));
         botText = getTherapeuticResponse(outbound);
       }
@@ -290,7 +381,7 @@ export default function ChatbotScreen() {
         <section style={styles.hero}>
           <h1 style={styles.heroTitle}>CalmBot Companion</h1>
           <p style={styles.heroSubtitle}>
-            Hi {displayName}, Iâ€™m here to offer grounding exercises, reframes, and supportive reflections whenever you need them.
+            Hi {displayName}, I'm here to offer grounding exercises, reframes, and supportive reflections whenever you need them.
           </p>
         </section>
 
@@ -315,7 +406,7 @@ export default function ChatbotScreen() {
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366f1', opacity: 0.6 }} />
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366f1', opacity: 0.8 }} />
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366f1', opacity: 1 }} />
-                  <span>CalmBot is reflectingâ€¦</span>
+                  <span>CalmBot is thinking...</span>
                 </div>
               </div>
             ) : null}
@@ -354,9 +445,9 @@ export default function ChatbotScreen() {
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 style={styles.textArea}
-                placeholder="Type your question, reflection, or request for supportâ€¦"
+                placeholder="Type your question, reflection, or request for support..."
               />
-              <span style={styles.helperText}>Press Enter to send â€¢ Shift + Enter for a new line</span>
+              <span style={styles.helperText}>Press Enter to send • Shift + Enter for a new line</span>
             </div>
             <button
               type="button"
@@ -373,7 +464,7 @@ export default function ChatbotScreen() {
                 e.currentTarget.style.boxShadow = styles.sendButton(false).boxShadow;
               }}
             >
-              {loading ? 'Sendingâ€¦' : 'Send'}
+              {loading ? 'Sending...' : 'Send'}
             </button>
           </footer>
         </section>

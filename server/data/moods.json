@@ -1,0 +1,20 @@
+{
+  "2026-11-27": {
+    "mood": 3,
+    "factors": ["routine", "family"],
+    "note": "A quiet, productive day.",
+    "timestamp": "2026-11-27T12:00:00.000Z"
+  },
+  "2026-11-28": {
+    "mood": 4,
+    "factors": ["exercise", "sleep"],
+    "note": "Went for a morning walk and slept well.",
+    "timestamp": "2026-11-28T12:00:00.000Z"
+  },
+  "2026-11-29": {
+    "mood": 5,
+    "factors": ["meditation", "work", "music"],
+    "note": "Feeling radiant and energized with good progress.",
+    "timestamp": "2026-11-29T12:00:00.000Z"
+  }
+}
