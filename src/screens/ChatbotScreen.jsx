@@ -376,9 +376,9 @@ export default function ChatbotScreen() {
   const promptList = useMemo(() => suggestedPrompts, []);
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="responsive-page">
       <div style={styles.container}>
-        <section style={styles.hero}>
+        <section style={styles.hero} className="responsive-hero">
           <h1 style={styles.heroTitle}>CalmBot Companion</h1>
           <p style={styles.heroSubtitle}>
             Hi {displayName}, I'm here to offer grounding exercises, reframes, and supportive reflections whenever you need them.

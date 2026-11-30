@@ -48,28 +48,63 @@ export default function TopNavBar({
   return (
     <header className="top-nav">
       <nav className="top-nav__inner">
-        <div className="top-nav__branding">
-          <span className="top-nav__logo">CalmSpace</span>
-          <ul className="top-nav__links">
-            {NAV_LINKS.map(({ key, label }) => {
-              const isActive = currentPage === key;
-              return (
-                <li key={key}>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage?.(key)}
-                    className={`top-nav__link${isActive ? ' top-nav__link--active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    {label}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="top-nav__brand-bar">
+          <span
+            className="top-nav__logo"
+            onClick={() => setCurrentPage?.(PAGES.HOME)}
+            style={{ cursor: 'pointer' }}
+          >
+            CalmSpace
+          </span>
+          <div className="top-nav__actions top-nav__actions--mobile">
+            <button
+              type="button"
+              className="dark-toggle"
+              onClick={toggleDark}
+              aria-label="Toggle dark mode"
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {darkMode ? '☀️' : '🌙'}
+            </button>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="top-nav__logout"
+              >
+                Logout
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleGetStarted}
+                className="top-nav__cta"
+              >
+                Sign In
+              </button>
+            )}
+          </div>
         </div>
-        <div className="top-nav__actions">
-          {/* Dark Mode Toggle */}
+
+        <ul className="top-nav__links">
+          {NAV_LINKS.map(({ key, label }) => {
+            const isActive = currentPage === key;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage?.(key)}
+                  className={`top-nav__link${isActive ? ' top-nav__link--active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="top-nav__actions top-nav__actions--desktop">
           <button
             type="button"
             className="dark-toggle"

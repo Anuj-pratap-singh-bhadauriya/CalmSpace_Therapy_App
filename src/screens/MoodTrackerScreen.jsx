@@ -258,7 +258,7 @@ export default function MoodTrackerScreen() {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="responsive-page">
       <div style={styles.content}>
 
         {/* ── Header ── */}
@@ -270,22 +270,22 @@ export default function MoodTrackerScreen() {
         </div>
 
         {/* ── Top Metric Cards ── */}
-        <div style={styles.statsGrid}>
-          <div style={styles.statCard}>
+        <div style={styles.statsGrid} className="responsive-stats-grid">
+          <div style={styles.statCard} className="responsive-card">
             <span style={{ fontSize: 28 }}>🔥</span>
             <div>
               <div style={styles.statVal}>{stats.streak} {stats.streak === 1 ? 'Day' : 'Days'}</div>
               <div style={styles.statLabel}>Current Streak</div>
             </div>
           </div>
-          <div style={styles.statCard}>
+          <div style={styles.statCard} className="responsive-card">
             <span style={{ fontSize: 28 }}>📅</span>
             <div>
               <div style={styles.statVal}>{stats.thisMonthCount} Days</div>
               <div style={styles.statLabel}>Checked in this Month</div>
             </div>
           </div>
-          <div style={styles.statCard}>
+          <div style={styles.statCard} className="responsive-card">
             <span style={{ fontSize: 28 }}>⭐</span>
             <div>
               <div style={styles.statVal}>{stats.monthAverage} / 5.0</div>
@@ -295,10 +295,10 @@ export default function MoodTrackerScreen() {
         </div>
 
         {/* ── Main Two-Column Layout (Calendar & Check-in Form) ── */}
-        <div style={styles.mainGrid}>
+        <div style={styles.mainGrid} className="responsive-grid-two">
 
           {/* ── LEFT: Interactive Calendar ── */}
-          <div style={styles.card}>
+          <div style={styles.card} className="responsive-card">
             <div style={styles.calendarHeader}>
               <div>
                 <h2 style={styles.cardTitle}>
@@ -375,7 +375,7 @@ export default function MoodTrackerScreen() {
           </div>
 
           {/* ── RIGHT: Mood Check-in Form / Inspector ── */}
-          <div style={styles.card}>
+          <div style={styles.card} className="responsive-card">
             <div style={styles.formHeader}>
               <div>
                 <span style={styles.dateBadge}>
@@ -402,7 +402,7 @@ export default function MoodTrackerScreen() {
               {/* Mood Selector */}
               <div>
                 <label style={styles.sectionLabel}>How are you feeling?</label>
-                <div style={styles.moodChoices}>
+                <div style={styles.moodChoices} className="responsive-mood-grid">
                   {MOODS.map(m => {
                     const isSelected = activeMoodId === m.id;
                     return (

@@ -149,7 +149,7 @@ export default function BreathingScreen() {
   const progress = ((totalDuration - timeLeft) / totalDuration) * 100;
 
   return (
-    <div style={S.page}>
+    <div style={S.page} className="responsive-page">
       <div style={S.content}>
 
         {/* ── Header ── */}

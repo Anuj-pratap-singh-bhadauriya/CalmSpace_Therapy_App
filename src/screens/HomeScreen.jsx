@@ -228,9 +228,9 @@ export default function HomeScreen({ setCurrentPage }) {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="responsive-page">
       <div style={styles.content}>
-        <section style={styles.hero}>
+        <section style={styles.hero} className="responsive-hero">
           <div
             style={{
               width: 140,
@@ -271,8 +271,8 @@ export default function HomeScreen({ setCurrentPage }) {
           </div>
         </section>
 
-        <section style={styles.sectionGrid}>
-          <article style={styles.card}>
+        <section style={styles.sectionGrid} className="responsive-grid-two">
+          <article style={styles.card} className="responsive-card">
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 24, color: '#1e1b4b' }}>Mood Insights</h2>
@@ -313,7 +313,7 @@ export default function HomeScreen({ setCurrentPage }) {
             </footer>
           </article>
 
-          <aside style={styles.secondaryCard}>
+          <aside style={styles.secondaryCard} className="responsive-card">
             <div>
               <h3 style={{ margin: 0, fontSize: 22, color: '#1e1b4b' }}>Goal Progress</h3>
               <p style={{ margin: '6px 0 0', color: '#334155' }}>Next up: {nextGoal}</p>

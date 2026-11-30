@@ -251,11 +251,11 @@ export default function JournalScreen() {
   }, [entries, searchTerm, filterMood]);
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="responsive-page">
       <div style={styles.content}>
 
         {/* ── Header ── */}
-        <section style={styles.hero}>
+        <section style={styles.hero} className="responsive-hero">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
             <div>
               <h1 style={styles.heroTitle}>Mindful Reflection Journal</h1>
@@ -277,10 +277,10 @@ export default function JournalScreen() {
         </section>
 
         {/* ── Main Two-Column Layout ── */}
-        <section style={styles.layout}>
+        <section style={styles.layout} className="responsive-grid-two">
 
           {/* ── LEFT: Check-in & Write Form ── */}
-          <div style={styles.card}>
+          <div style={styles.card} className="responsive-card">
             <div>
               <h2 style={styles.sectionTitle}>Check in with yourself</h2>
               <p style={styles.sectionSubtitle}>
@@ -289,7 +289,7 @@ export default function JournalScreen() {
             </div>
 
             {/* Mood selector buttons */}
-            <div style={styles.moodGrid}>
+            <div style={styles.moodGrid} className="responsive-mood-grid">
               {moodOptions.map(option => {
                 const active = option.value === mood;
                 return (
@@ -435,7 +435,7 @@ export default function JournalScreen() {
           </div>
 
           {/* ── RIGHT: Past Reflections with Search & Filter ── */}
-          <div style={styles.card}>
+          <div style={styles.card} className="responsive-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
               <div>
                 <h2 style={styles.sectionTitle}>Past Reflections ({entries.length})</h2>
